@@ -1,59 +1,74 @@
-import { Image } from "expo-image";
-import { Platform } from "react-native";
+import { Checkbox } from "expo-checkbox";
+import { ScrollView, TextInput, TouchableOpacity } from "react-native";
 
-import { HelloWave } from "@/components/HelloWave";
-import ParallaxScrollView from "@/components/ParallaxScrollView";
 import { ThemedText } from "@/components/ThemedText";
 import { ThemedView } from "@/components/ThemedView";
 import { api } from "@/convex/_generated/api";
-import { useQuery } from "convex/react";
+import { useMutation, useQuery } from "convex/react";
+import { useState } from "react";
 
 export default function HomeScreen() {
+  const [currentText, setCurrentText] = useState("");
   const todos = useQuery(api.functions.getAllTodos);
+  const remaining = todos?.filter((t) => !t.done).length ?? 0;
+
+  const createTodo = useMutation(api.functions.createTodo);
+  const completeTodo = useMutation(api.functions.completeTodo);
+  const deleteTodo = useMutation(api.functions.deleteTodo);
 
   return (
-    <ParallaxScrollView
-      headerBackgroundColor={{ light: "#A1CEDC", dark: "#1D3D47" }}
-      headerImage={
-        <Image
-          source={require("@/assets/images/partial-react-logo.png")}
-          className="absolute bottom-0 left-0 h-[178px] w-[290px]"
+    <ScrollView contentContainerStyle={{ alignItems: "center" }} className="pt-16">
+      <ThemedText type="title" className="mb-2">
+        Tasks
+      </ThemedText>
+      <ThemedText className="mb-8">{`${remaining} of ${todos?.length ?? 0} remaining`}</ThemedText>
+      <ThemedView className="mb-4 flex-row gap-4">
+        <TextInput
+          className="ring-primary w-[200px] rounded-md border border-gray-500/50 px-3 py-2 text-white outline-none focus:ring-2"
+          placeholder="Add new task..."
+          value={currentText}
+          onChangeText={(text) => {
+            setCurrentText(text);
+          }}
         />
-      }
-    >
-      <ThemedView className="flex-row items-center gap-2">
-        <ThemedText type="title">Welcome!</ThemedText>
-        <HelloWave />
+        <TouchableOpacity
+          className="bg-primary flex w-fit items-center justify-center rounded-md px-4"
+          onPress={() => {
+            createTodo({ text: currentText });
+            setCurrentText("");
+          }}
+        >
+          <ThemedText className="text-2xl">+</ThemedText>
+        </TouchableOpacity>
       </ThemedView>
-      <ThemedView className="mb-2 gap-2">
-        <ThemedText type="subtitle">Step 1: Try it</ThemedText>
-        <ThemedText>
-          Edit <ThemedText type="defaultSemiBold">app/(tabs)/index.tsx</ThemedText> to see changes. Press{" "}
-          <ThemedText type="defaultSemiBold">
-            {Platform.select({
-              ios: "cmd + d",
-              android: "cmd + m",
-              web: "F12",
-            })}
-          </ThemedText>{" "}
-          to open developer tools.
-        </ThemedText>
-      </ThemedView>
-      <ThemedView className="mb-2 gap-2">
-        <ThemedText type="subtitle">Step 2: Explore</ThemedText>
-        <ThemedText>{`Tap the Explore tab to learn more about what's included in this starter app.`}</ThemedText>
-      </ThemedView>
-      <ThemedView className="mb-2 gap-2">
-        <ThemedText type="subtitle">Step 3: Get a fresh start</ThemedText>
-        <ThemedText>
-          {`When you're ready, run `}
-          <ThemedText type="defaultSemiBold">npm run reset-project</ThemedText> to get a fresh{" "}
-          <ThemedText type="defaultSemiBold">app</ThemedText> directory. This will move the current{" "}
-          <ThemedText type="defaultSemiBold">app</ThemedText> to{" "}
-          <ThemedText type="defaultSemiBold">app-example</ThemedText>.
-        </ThemedText>
-      </ThemedView>
-      <ThemedView>{todos && todos.map((todo) => <ThemedText key={todo._id}>{todo.text}</ThemedText>)}</ThemedView>
-    </ParallaxScrollView>
+      {todos === undefined || todos.length === 0 ? (
+        <ThemedText className="text-center">No tasks yet. Add one above!</ThemedText>
+      ) : (
+        <ThemedView className="gap-2 rounded-lg border border-gray-500/50 p-4">
+          {todos.map((todo) => (
+            <ThemedView key={todo._id} className="flex-row items-center justify-between gap-4">
+              <ThemedView className="flex-row items-center gap-2">
+                <Checkbox
+                  value={todo.done}
+                  onValueChange={(done) => {
+                    completeTodo({ id: todo._id, done });
+                  }}
+                />
+                <ThemedText>{todo.text}</ThemedText>
+              </ThemedView>
+              <TouchableOpacity
+                className="bg-destructive w-fit rounded-md px-4 py-1"
+                onPress={() => {
+                  deleteTodo({ id: todo._id });
+                  setCurrentText("");
+                }}
+              >
+                <ThemedText>Delete</ThemedText>
+              </TouchableOpacity>
+            </ThemedView>
+          ))}
+        </ThemedView>
+      )}
+    </ScrollView>
   );
 }
