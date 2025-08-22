@@ -17,14 +17,17 @@ export default function HomeScreen() {
   const deleteTodo = useMutation(api.functions.deleteTodo);
 
   return (
-    <ScrollView contentContainerStyle={{ alignItems: "center" }} className="pt-16">
+    <ScrollView
+      contentContainerStyle={{ alignItems: "stretch" }}
+      className="w-full px-8 py-16 md:mx-auto md:max-w-md"
+    >
       <ThemedText type="title" className="mb-2">
         Tasks
       </ThemedText>
       <ThemedText className="mb-8">{`${remaining} of ${todos?.length ?? 0} remaining`}</ThemedText>
       <ThemedView className="mb-4 flex-row gap-4">
         <TextInput
-          className="ring-primary w-[200px] rounded-md border border-gray-500/50 px-3 py-2 text-white outline-none focus:ring-2"
+          className="ring-primary flex-1 rounded-md border border-gray-500/50 px-3 py-2 text-white outline-none focus:ring-2"
           placeholder="Add new task..."
           value={currentText}
           onChangeText={(text) => {
@@ -32,7 +35,7 @@ export default function HomeScreen() {
           }}
         />
         <TouchableOpacity
-          className="bg-primary flex w-fit items-center justify-center rounded-md px-4"
+          className="bg-primary w-fit items-center justify-center rounded-md px-4"
           onPress={() => {
             createTodo({ text: currentText });
             setCurrentText("");
